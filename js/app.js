@@ -250,7 +250,7 @@
       })
       .catch(function (error) {
         console.error(error);
-        comfortLabel.textContent = "그늘 분석에 실패했습니다";
+        comfortLabel.textContent = error.message || "그늘 분석에 실패했습니다";
       });
   }
 
