@@ -348,6 +348,11 @@ function findPedestrianSummary(data) {
   return {};
 }
 
-app.listen(PORT, function () {
-  console.log("태양을 피하고 싶어 — http://localhost:" + PORT);
-});
+// Vercel은 serverless로 app을 import, 로컬은 listen
+module.exports = app;
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, function () {
+    console.log("태양을 피하고 싶어 — http://localhost:" + PORT);
+  });
+}

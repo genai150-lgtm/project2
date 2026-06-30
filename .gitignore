@@ -11,6 +11,9 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Vercel
+.vercel
+
 # Node
 node_modules/
 .next/
