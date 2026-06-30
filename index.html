@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="경기도권 그늘 산책 경로 서비스 — 태양을 피하고 싶어" />
+  <title>태양을 피하고 싶어</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+  />
+</head>
+<body>
+  <div class="app">
+
+    <!-- 상단 제목 -->
+    <header class="header">
+      <div class="header__inner">
+        <h1 class="header__title">
+          <span class="header__icon" aria-hidden="true">🌳</span>
+          태양을 피하고 싶어
+        </h1>
+        <p class="header__subtitle">경기도권 그늘 산책 경로 서비스</p>
+      </div>
+    </header>
+
+    <!-- 출발지·회귀 거리 설정 -->
+    <section class="search-bar" aria-label="경로 설정">
+      <div class="search-bar__form">
+        <div class="search-bar__start" id="startDisplay">
+          <span class="search-bar__start-label">출발지</span>
+          <span class="search-bar__start-value" id="startCoords">지도를 클릭해 출발지를 지정하세요</span>
+        </div>
+        <label class="search-bar__distance" for="distanceSelect">
+          <span class="search-bar__distance-label">회귀 거리</span>
+          <select class="search-bar__select" id="distanceSelect" aria-label="회귀 거리">
+            <option value="1500">약 1.5 km</option>
+            <option value="2000" selected>약 2 km</option>
+            <option value="3000">약 3 km</option>
+            <option value="5000">약 5 km</option>
+          </select>
+        </label>
+        <button type="button" class="search-bar__btn" id="findLoopBtn" disabled>
+          산책 경로 찾기
+        </button>
+      </div>
+      <p class="search-bar__hint">지도 중심: 판교 H스퀘어 — 클릭한 지점에서 같은 곳으로 돌아오는 산책 경로를 추천합니다.</p>
+    </section>
+
+    <!-- 메인: 지도(좌) + 정보(우) -->
+    <main class="main">
+
+      <!-- 좌측: 경로가 그려질 지도 영역 -->
+      <section class="map-panel" aria-label="지도 및 경로">
+        <p class="map-panel__label">
+          <span aria-hidden="true">🗺️</span> 산책 경로
+        </p>
+        <div class="map-container" id="mapContainer">
+          <div class="map-loading" id="mapLoading">지도를 불러오는 중…</div>
+        </div>
+        <div class="map-legend" aria-label="지도 범례">
+          <span class="map-legend__item">
+            <span class="map-legend__dot map-legend__dot--shade"></span> 그늘 구간
+          </span>
+          <span class="map-legend__item">
+            <span class="map-legend__dot map-legend__dot--sun"></span> 햇볕 구간
+          </span>
+          <span class="map-legend__item">
+            <span class="map-legend__dot map-legend__dot--building"></span> 건물 그림자
+          </span>
+          <span class="map-legend__item">
+            <span class="map-legend__dot map-legend__dot--canopy"></span> 그늘막
+          </span>
+          <span class="map-legend__item">
+            <span class="map-legend__dot map-legend__dot--tree"></span> 가로수
+          </span>
+        </div>
+        <div class="time-bar" id="timeBar" hidden>
+          <div class="time-bar__header">
+            <label class="time-bar__label" for="timeSlider">산책 시각 (한국 표준시)</label>
+            <span class="time-bar__value" id="timeLabel">12:00 (KST)</span>
+          </div>
+          <input
+            type="range"
+            class="time-bar__slider"
+            id="timeSlider"
+            min="360"
+            max="1200"
+            step="15"
+            value="720"
+            aria-label="산책 시각"
+          />
+          <p class="time-bar__sun" id="sunInfo">고도 · 방위</p>
+          <p class="time-bar__hint">시간을 바꾸면 태양 입사각에 따라 그림자와 경로 그늘 구간이 갱신됩니다.</p>
+        </div>
+      </section>
+
+      <!-- 우측: 산책 쾌적도 및 기타 정보 -->
+      <aside class="info-panel" aria-label="산책 정보">
+
+        <!-- 산책 쾌적도 -->
+        <div class="card">
+          <h2 class="card__title">산책 쾌적도</h2>
+          <div class="comfort-score">
+            <div class="comfort-score__value" id="comfortValue">—</div>
+            <div class="comfort-score__label" id="comfortLabel">출발지를 지정해 주세요</div>
+            <p class="comfort-score__desc" id="comfortDesc">그늘 비율·기온·자외선을 종합한 점수입니다</p>
+            <div class="comfort-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="comfortBar">
+              <div class="comfort-bar__fill" id="comfortBarFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 날씨·환경 -->
+        <div class="card">
+          <h2 class="card__title">현재 환경</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-item__icon" aria-hidden="true">🌡️</div>
+              <div class="info-item__value" id="temperature">—</div>
+              <div class="info-item__label">기온</div>
+            </div>
+            <div class="info-item">
+              <div class="info-item__icon" aria-hidden="true">☀️</div>
+              <div class="info-item__value" id="uvIndex">—</div>
+              <div class="info-item__label">자외선</div>
+            </div>
+            <div class="info-item">
+              <div class="info-item__icon" aria-hidden="true">💧</div>
+              <div class="info-item__value" id="humidity">—</div>
+              <div class="info-item__label">습도</div>
+            </div>
+            <div class="info-item">
+              <div class="info-item__icon" aria-hidden="true">🌬️</div>
+              <div class="info-item__value" id="windSpeed">—</div>
+              <div class="info-item__label">풍속</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 경로 요약 -->
+        <div class="card">
+          <h2 class="card__title">경로 요약</h2>
+          <dl class="route-summary">
+            <div class="route-summary__row">
+              <dt class="route-summary__key">총 거리</dt>
+              <dd class="route-summary__val" id="routeDistance">—</dd>
+            </div>
+            <div class="route-summary__row">
+              <dt class="route-summary__key">예상 시간</dt>
+              <dd class="route-summary__val" id="routeDuration">—</dd>
+            </div>
+            <div class="route-summary__row">
+              <dt class="route-summary__key">그늘 비율</dt>
+              <dd class="route-summary__val route-summary__val--highlight" id="shadeRatio">—</dd>
+            </div>
+            <div class="route-summary__row">
+              <dt class="route-summary__key">햇볕 노출</dt>
+              <dd class="route-summary__val" id="sunExposure">—</dd>
+            </div>
+          </dl>
+        </div>
+
+      </aside>
+    </main>
+
+    <footer class="footer">
+      © 2026 태양을 피하고 싶어 · 경기도권 그늘 산책 경로 서비스
+    </footer>
+
+  </div>
+
+  <script src="js/shade-map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

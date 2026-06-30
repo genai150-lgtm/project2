@@ -1,0 +1,23 @@
+# 환경 변수 — API 키 등 민감 정보가 커밋되지 않도록 제외
+.env
+.env.local
+.env.*.local
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# 로그
+*.log
+npm-debug.log*
